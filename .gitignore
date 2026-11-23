@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+logs/
+
+# This repo holds the co-scientist's infrastructure only. Its record stays on
+# this machine and is never committed: sessions (hypotheses, debates,
+# registered tests), roundups, lessons, and calibration cases and results.
+sessions/
+roundups/
+lessons/*
+!lessons/README.md
+calibration/*
+!calibration/score.py
+
+# Personal configuration: linked repos, watch list, manuscript timelines,
+# days off, and the dataset catalogue.
+repos.yaml
+watch.yaml
+timelines.yaml
+holidays.yaml
+datasets.yaml
