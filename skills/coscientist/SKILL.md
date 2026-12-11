@@ -189,7 +189,8 @@ test must be fixed before its result is seen.
 ## Daily roundup (`/coscientist roundup [light] [YYYY-MM-DD]`)
 
 A short daily brief: what is new, what the agents made of it, what might be
-worth trying, and what the manuscripts need next. It proposes; it settles
+worth trying, and what the manuscripts need next. Most nights it is a few
+paragraphs; a night with nothing new is a short one. It proposes; it settles
 nothing. Everything in it has status `proposed` until it goes through a full
 session.
 
@@ -232,7 +233,7 @@ reported), `roundups/LAST` (date of the last roundup).
    tell that thread again with what changed; if the same goal has gone
    unmet three days running, say so once and ask in today's questions
    whether it should be dropped or made smaller. If the page was left blank
-   or does not exist, say that in one sentence and move on. Never fill in,
+   or does not exist, leave `## Yesterday` out of the roundup altogether. Never fill in,
    reword, tick or carry forward the user's todos: they write them without
    agent help.
 
@@ -291,12 +292,31 @@ reported), `roundups/LAST` (date of the last roundup).
    paragraph in two or three sentences, and act on its recommendations in
    that same roundup: mark the threads it names dormant, give the neglected
    project or field its space, and walk back any claim it says has grown.
+
+   **Weekly items.** The connector, the adjacent piece and the question that
+   could not be asked before belong only to the first roundup of each week
+   (`weekly_day: first` in `watch.yaml`): the roundup whose date falls in a
+   later ISO week than the date in `roundups/LAST`, or the first roundup
+   ever. On other nights skip the connector, tell the scout that this is not
+   the week's first roundup so it picks no adjacent piece, and leave both
+   sections out of the roundup; the discussion still runs on the scout's
+   claims. If the user asks for any of these in a note or in conversation,
+   run it that night. Then count the open threads in `roundups/threads.md`
+   (rows whose status begins `open`). If there are `max_open_threads` or
+   more, give the connector a `connections` limit of 0 and tell it to
+   propose no question: it spends its run on older papers that bear on an
+   open thread or on current work, and on the cheapest check that would
+   close an open thread. (Set by the user on 2026-12-11, after the drift
+   audit of 2026-12-10 found ideas arriving faster than they were read.)
 3. **Scout and connector**, launched together.
    - `cs-scout` with the window, `roundups/seen.txt`, the limits from
-     `watch.yaml`, and `roundups/<date>/user-additions.md`. Save
-     `roundups/<date>/scout.md`. It finds what is new.
-   - `cs-connector` (skip in `light` mode) with today's date, the
-     `archive_items` and `connections` limits from `watch.yaml`,
+     `watch.yaml`, `roundups/<date>/user-additions.md`, and whether this is
+     the week's first roundup. Save `roundups/<date>/scout.md`. It finds
+     what is new.
+   - `cs-connector` (only in the week's first roundup, see Weekly items;
+     skip in `light` mode) with today's date, the
+     `archive_items` and `connections` limits from `watch.yaml` (with
+     `connections` set to 0 when the open threads are at the limit),
      `roundups/bridges.md` and `roundups/<date>/user-additions.md`. Save `roundups/<date>/connector.md`. It finds
      older papers that matter now, proposes connections nobody appears to
      have made, and names one question that only became askable with tools
@@ -321,9 +341,22 @@ reported), `roundups/LAST` (date of the last roundup).
 5. **Manuscripts.** Launch `cs-manuscript-planner` with today's date, the
    scout report and the last roundup date. Save `roundups/<date>/todos.md`.
    It can run in parallel with step 4.
-6. **Write `roundups/<date>.md`** as continuous prose, within the
-   `word_limit` in `watch.yaml`. The user reads this as a letter, not a
-   dashboard. (Format set by the user on 2026-11-18; see lessons L1 and L2.)
+6. **Write `roundups/<date>.md`** as continuous prose. The user reads this
+   as a letter, not a dashboard. (Format set by the user on 2026-11-18; see
+   lessons L1 and L2.)
+
+   **Length.** Aim at `word_target` in `watch.yaml` (300 to 600 words).
+   `word_limit` is a ceiling for a night when something big lands, not a
+   target; every roundup from 2026-11-25 to 2026-12-11 filled it, and the
+   user asked on 2026-12-11 for 300 to 600 words. Include an item only if
+   the user would want it this morning: something that could change a
+   decision, a claim or a method in a project, an answer to something they
+   wrote, or a thread that moved. Leave the rest in the agents' reports,
+   which the roundup points to. A thin night is short: when nothing new
+   matters, say so in a paragraph and stop. Never pad toward the target or
+   the limit. When there is more than fits, tell the most important item
+   through in full and name the others in a sentence each, with the report
+   they are in; do not shorten every item to fit them all.
 
    **How to write it**
    - Paragraphs, not bullets, numbered lists or tables. The only structure is
@@ -361,7 +394,10 @@ reported), `roundups/LAST` (date of the last roundup).
      Otherwise leave it in the ledger. Never present a new proposal that
      depends on an unchecked thread without saying so in its first sentence.
 
-   **What it contains, in this order**
+   **What it contains, in this order.** Only the opening paragraph is
+   always there. Every other section appears only when it has something
+   new to say that night; leave it out otherwise, without a sentence saying
+   it was left out.
    - An opening paragraph: what matters in this window and for which
      project, what turned up nothing, and anything that needs the user's own
      judgment. One line that everything below is a proposal.
@@ -382,8 +418,8 @@ reported), `roundups/LAST` (date of the last roundup).
      Weave the connector's archive finds into the project they bear on,
      beside the new paper or current work they illuminate, saying plainly
      that they are older and why they matter now.
-   - `## Something adjacent`: the scout's one piece from the researchers the
-     user follows, or from their fields when their recent work is used up.
+   - `## Something adjacent` (the week's first roundup only): the scout's
+     one piece from the researchers the user follows, or from their fields when their recent work is used up.
      Give its summary in full as prose: the question, what was done, what
      was found, what it assumes and cannot show, how it was read. Then why
      it is adjacent, in the scout's own terms. This section exists to keep
@@ -399,41 +435,42 @@ reported), `roundups/LAST` (date of the last roundup).
      where it is told, that it is speculation and that agents like this one
      tend to propose what is already nearby. If a connection is the most
      important item of the day, say so in the opening paragraph.
-   - `## A question that could not be asked before`: the connector's
+   - `## A question that could not be asked before` (the week's first
+     roundup only, and only when the connector gave one): the connector's
      question, why it bears on the user's work, what changed to make it
      practical, and what would make its answer untrustworthy.
-   - `## Two questions for you` (or `## A question for you`): one or two
-     questions, never more, each followed by a blank line and `> Answer:` so
-     the user can type under it. Open with one sentence saying the answers
-     are how the co-scientist learns and that they can be typed in the file
-     or told to Claude. Choose them for what the answer would teach:
-       * one about the science, where the agents split and the user's own
-         judgment or unwritten knowledge would decide it, or where knowing
-         the user's standard would change what gets proposed next time;
-       * one about the roundup itself: whether an item was already known to
-         them, was worth their time, or was missing.
-     Each must be answerable in a sentence, must not lead toward an answer,
-     and must not repeat a question asked in the last five roundups. If
-     nothing is worth asking, ask one question, not two; never pad.
-     (Requested by the user on 2026-11-18; see lesson L3.)
-   - A closing paragraph, `## How this was made`: agents run and tokens from
-     `COST.md`; then the energy estimate, by running
-     `/home/gillenlu/coscientist/.venv/bin/python /home/gillenlu/coscientist/tools/energy.py <total tokens> <date> --log "roundup"`
-     and giving its comparison in the text (it picks a different everyday
-     comparison each day). Always keep the words that mark it as an estimate
-     with a range, and that the orchestrating session's own tokens are not
-     counted; never present it as measured. Then what failed or went unsearched, any session, validation or
-     calibration completed since the last roundup, that each discussion was
-     one blind round between two agents on one model with no audit or ruling,
-     and where the full reports are.
+   - `## A question for you`: at most one question, and none on a night
+     when nothing is worth asking. Follow it with a blank line and
+     `> Answer:` so the user can type under it, and open with one sentence
+     saying the answer is how the co-scientist learns and that it can be
+     typed in the file or told to Claude. Choose it for what the answer
+     would teach: about the science, where the agents split and the user's
+     own judgment or unwritten knowledge would decide it; or about the
+     roundup itself, whether an item was already known, worth their time,
+     or missing. It must be answerable in a sentence, must not lead toward
+     an answer, and must not repeat a question asked in the last five
+     roundups. (Requested by the user on 2026-11-18, see lesson L3; cut to
+     at most one on 2026-12-11.)
+   - A closing paragraph, `## How this was made`, of one or two sentences:
+     the total tokens from `COST.md` and the energy estimate, by running
+     `/home/gillenlu/coscientist/.venv/bin/python /home/gillenlu/coscientist/tools/energy.py <total tokens> <date> --log "roundup"`,
+     given with its range and the words that mark it as an estimate that
+     leaves out the orchestrating session (never as measured); anything
+     that failed in a way that changes how far tonight's "nothing new" can
+     be trusted; a session, validation or calibration completed since the
+     last roundup, if any; and where the full reports are. The reminder
+     that a discussion was one blind round between two agents on one model,
+     with no audit or ruling, goes beside the item that was discussed, not
+     here.
 
    Do not add proposals, todos or conclusions of your own.
 7. Append every reported DOI or PMID to `roundups/seen.txt` and write today's
    date to `roundups/LAST`. Then bring the standing record up to date:
    - `roundups/threads.md`: add a row for each new idea with its basis and
      what would close it; update `Last changed` and `Status` for any thread
-     that moved; mark `dormant` any thread unchanged for 14 days and give it
-     its one closing sentence in today's roundup; apply anything the user
+     that moved; mark `dormant` any thread unchanged for 14 days and name
+     the threads marked dormant that night together in one sentence of
+     today's roundup, so the user can revive one; apply anything the user
      said about a thread, including closing it.
    - `roundups/coverage.md`: append the scout's coverage line.
    - `roundups/people_log.md`: append the scout's lines.

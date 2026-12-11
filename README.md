@@ -92,7 +92,11 @@ papers dropped into daily-notes and from the searches in
 [watch.yaml](watch.yaml)), a one-round blind argument between advocate and
 skeptic over the few items that could change a project, the experiments that
 argument suggests, and manuscript todos built from
-[timelines.yaml](timelines.yaml). `light` skips the argument. Everything in a
+[timelines.yaml](timelines.yaml). `light` skips the argument. Most roundups
+come to 300 to 600 words; the connector, the adjacent piece and the question
+that could not be asked before appear only in the first roundup of each week,
+and the connector opens no new connection while ten or more threads are open.
+Everything in a
 roundup is a proposal. Publishing into daily-notes is off until
 `publish.enabled` is set in `watch.yaml`.
 

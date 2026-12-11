@@ -26,6 +26,8 @@ How to look:
 For each: the citation; what it showed and in what system; exactly which current decision or claim it bears on and how; why it is not already in the project (search the repo and manuscript for it before saying it is missing); what you read. An old paper that merely shares a topic is not worth reporting. One that would change how a current result is read is.
 
 ## Part 2: connections
+If your instructions set the number of connections to 0, because enough threads are already open and unchecked, skip Parts 2 and 3 and say so in one line. Spend the run instead on Part 1 and on the cheapest check that would close one open thread in `roundups/threads.md`: which thread, the check, the data it needs, and what result would close it either way.
+
 Propose up to the stated number of connections that, as far as a real search can tell, have not been made. A connection joins two things that do not normally meet:
 - two of the user's own projects (`repos.yaml`): a method from one applied to the data or question of another;
 - a project and a distant literature that has the tool, the data or the result it lacks;
