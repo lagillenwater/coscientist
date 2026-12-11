@@ -21,3 +21,6 @@ watch.yaml
 timelines.yaml
 holidays.yaml
 datasets.yaml
+
+# Quick analyses: cards, scripts, results and audits stay on this machine.
+analyses/

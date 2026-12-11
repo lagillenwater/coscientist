@@ -105,30 +105,54 @@ print("run:", line.strip()); print("denied:", den)
 PYEOF
 fi
 
-# 3. Publish: the roundup if one was written, and today's page for the user's todos.
+# 3. Publish the roundup if one was written. (Day pages were retired by the user on 2026-12-11.)
 publish() {
   cd "$NOTES" || return 1
   [ "$(git branch --show-current)" = "main" ] || { say "daily-notes is not on main; not publishing"; return 1; }
   [ -z "$(git status --porcelain)" ] || { say "daily-notes has uncommitted changes; not publishing"; return 1; }
   git pull --ff-only >> "$LOG" 2>&1 || { say "could not pull daily-notes; not publishing"; return 1; }
-  mkdir -p roundups days
+  mkdir -p roundups
   local made=0
   if [ -f "$HOME_DIR/roundups/$DAY.md" ] && [ ! -e "roundups/$DAY.md" ]; then
     cp "$HOME_DIR/roundups/$DAY.md" "roundups/$DAY.md"; git add "roundups/$DAY.md"; made=1
   fi
-  if [ ! -e "days/$DAY.md" ] && [ -f templates/day.md ]; then
-    local note="Roundup: [roundups/$DAY.md](../roundups/$DAY.md)"
-    [ -f "roundups/$DAY.md" ] || note="No roundup was produced today. See \`logs/roundup-$DAY.log\` in the co-scientist repository."
-    sed -e "s/{{DATE}}/$DAY/g" -e "s/{{WEEKDAY}}/$(date -d "$DAY" +%A)/g" -e "s|{{ROUNDUP}}|$note|" templates/day.md > "days/$DAY.md"
-    git add "days/$DAY.md"; made=1
-  fi
   [ "$made" = 1 ] || { say "nothing new to publish"; return 0; }
-  if [ "$DRY" = 1 ]; then say "dry run: would commit $(git diff --cached --name-only | tr '\n' ' ')"; git reset -q; git clean -fdq roundups days 2>/dev/null; return 0; fi
-  git commit -q -m "Co-scientist roundup and day page for $DAY" -m "Co-Authored-By: Claude <noreply@anthropic.com>" || return 1
+  if [ "$DRY" = 1 ]; then say "dry run: would commit $(git diff --cached --name-only | tr '\n' ' ')"; git reset -q; git clean -fdq roundups 2>/dev/null; return 0; fi
+  git commit -q -m "Co-scientist roundup for $DAY" -m "Co-Authored-By: Claude <noreply@anthropic.com>" || return 1
   if ! git push >> "$LOG" 2>&1; then
     git pull --rebase >> "$LOG" 2>&1 && git push >> "$LOG" 2>&1 || { say "PUSH FAILED; the commit is left in the clone"; return 1; }
   fi
   say "published: $(git log -1 --format='%h %s')"
 }
 publish
+
+# 4. Quick analyses the user approved in an earlier roundup (SKILL.md, "Quick analyses"), each in its own
+#    unattended session that may run code only through tools/card_exec.sh. Off unless analyses.enabled is true.
+run_cards() {
+  cd "$HOME_DIR" || return 1
+  local on max n=0 f d id
+  on=$("$PY" -c 'import yaml;print(bool((yaml.safe_load(open("watch.yaml")).get("analyses") or {}).get("enabled")))')
+  [ "$on" = True ] || return 0
+  max=$("$PY" -c 'import yaml;print((yaml.safe_load(open("watch.yaml")).get("analyses") or {}).get("max_runs_per_night", 2))')
+  for f in analyses/*/APPROVED; do
+    [ -e "$f" ] || continue
+    d=$(dirname "$f"); id=$(basename "$d")
+    [ -e "$d/result.md" ] && continue
+    [ "$n" -lt "$max" ] || { say "card $id left for another night (max_runs_per_night)"; continue; }
+    n=$((n+1))
+    if [ "$DRY" = 1 ]; then say "dry run: would run card $id"; continue; fi
+    say "running card $id"
+    timeout 4h claude -p "/coscientist run $id
+
+This is an unattended run started by tools/run_roundup.sh after the nightly roundup. Nobody is present to answer questions.
+- Run analysis code only through tools/card_exec.sh. Do not commit, push, pull or ask anything.
+- If something blocks you, write what it was to analyses/$id/BLOCKED.md and stop. Do not work around a denied permission." \
+      ${MODEL:+--model "$MODEL"} --permission-mode dontAsk --output-format json \
+      --allowedTools Read Write Edit Agent Skill ToolSearch WebFetch WebSearch mcp__literature mcp__evidence \
+        "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" "Bash(tail:*)" "Bash(wc:*)" "Bash(grep:*)" "Bash(find:*)" "Bash(mkdir:*)" \
+        "Bash($HOME_DIR/tools/card_exec.sh:*)" "Bash(tools/card_exec.sh:*)" \
+      > "logs/card-$id-$DAY.json" 2>> "$LOG" || say "card $id: claude exited with an error; see logs/card-$id-$DAY.json"
+  done
+}
+run_cards
 say "done"

@@ -1,7 +1,7 @@
 ---
 name: coscientist
 description: Run an adversarial co-scientist session on a research goal. Specialist agents propose hypotheses, argue for and against them with cited evidence, a judge rules, and survivors get a pre-registered test on external data. Use when the user types /coscientist or asks to generate, debate, stress-test or validate research hypotheses.
-argument-hint: "<research goal> | validate <session> <H-id> | calibrate [case-id|all] | roundup [light] [YYYY-MM-DD] | plan [YYYY-MM-DD] | retro | lesson <text> | status"
+argument-hint: "<research goal> | validate <session> <H-id> | calibrate [case-id|all] | roundup [light] [YYYY-MM-DD] | card <idea> | run <card-id> | retro | lesson <text> | status"
 ---
 
 # Co-scientist session
@@ -215,27 +215,14 @@ reported), `roundups/LAST` (date of the last roundup).
    `roundups/<date>/BLOCKED.md` and stop. A denied permission is a decision,
    not an obstacle: do not look for another way to do the same thing.
 
-   **Review the previous working day.** The user keeps a page per working
-   day in the notebook, `<notebook>/<day_pages>/YYYY-MM-DD.md` (paths under
-   `day` in `watch.yaml`), where they write their own todos: about three for
-   Claude ("Agentic todos") and about three for themselves ("Manual todos"),
-   ticked off at the end of the day. Find the most recent day page before
-   today and read it as it now stands:
-   - which todos are ticked and which are not, in each list;
-   - what the user wrote under "End of day";
-   - what "What Claude did" records for each agentic todo.
-   Report this in the roundup under `## Yesterday`, as a short passage of
-   plain prose: what was set out, what got done, what did not and the
-   reason the user gave. Say it as a colleague would, without scoring or
-   praise or reproach. Then let it shape today's roundup: if a goal was
-   missed because something was blocked, say what would unblock it; if a
-   todo acted on one of the open threads, update `roundups/threads.md` and
-   tell that thread again with what changed; if the same goal has gone
-   unmet three days running, say so once and ask in today's questions
-   whether it should be dropped or made smaller. If the page was left blank
-   or does not exist, leave `## Yesterday` out of the roundup altogether. Never fill in,
-   reword, tick or carry forward the user's todos: they write them without
-   agent help.
+   **The two places the user writes.** Since 2026-12-11 the user works
+   between their daily notes and the roundup, and has dropped the day pages
+   and the daily schedule. Their daily notes are
+   `<notebook>/daily-notes/YYYY-MM-DD.md`: meeting notes, reactions and
+   ideas, written by hand beside the reading highlights the Zotero sync
+   adds. Their other channel is typing into the published roundup itself,
+   under a question or beside a paragraph. Read both, as below. The old day
+   pages under `days/` are no longer made or read.
 
    **Collect yesterday's answers.** After the pull, open the previous
    roundup as it now stands in the publish repo (`<repo_path>/<dir>/`), and
@@ -247,23 +234,24 @@ reported), `roundups/LAST` (date of the last roundup).
    sentence, what you took from their answers and notes.
 
    **Collect what the user added.** Between roundups the user writes in the
-   notebook: replies to roundup paragraphs (often lines starting `--`), a
-   `## notes` section, and notes in the topics pages and the day pages. Read
+   notebook: their daily notes, replies to roundup paragraphs (often lines
+   starting `--`), a `## notes` section, and notes in the topics pages. Read
    all of it once, and keep it.
+   - Read every `daily-notes/YYYY-MM-DD.md` dated in the window, as it now
+     stands, in full. Take what the user wrote by hand (meeting notes,
+     reactions, plans, and any line beginning `idea:`) as their notes; the
+     Zotero highlights in the same file are left to the scout.
    - Find the base: the most recent commit in the publish repo by the
      co-scientist whose message starts `Co-scientist roundup` (the message
      may also mention the day page), i.e.
      `git log --author='^coscientist' --grep='^Co-scientist roundup' -1`.
      If there is none, use the date in `roundups/LAST` with `--since`.
-   - From the base to HEAD, list what the user added under `days/`,
-     `roundups/` and `topics/`, with three lines of context so each comment
-     sits beside the paragraph it answers:
-     `git log -p -U3 --perl-regexp --author='^(?!coscientist)' --invert-grep --grep='^(Add|Update) Zotero daily note' <base>..HEAD -- days roundups topics`.
+   - From the base to HEAD, list what the user added under `roundups/` and
+     `topics/`, with three lines of context so each comment sits beside the
+     paragraph it answers:
+     `git log -p -U3 --perl-regexp --author='^(?!coscientist)' --invert-grep --grep='^(Add|Update) Zotero daily note' <base>..HEAD -- roundups topics`.
      This skips commits the co-scientist made itself (author `coscientist`)
-     and the Zotero sync commits; the reading notes in `daily-notes/` are
-     left to the scout, which already reads them. In `days/`, the todos and
-     "End of day" are handled under "Review the previous working day", so
-     take only what else the user wrote there.
+     and the Zotero sync commits.
    - Save the added lines, with file, commit date and context, to
      `roundups/<date>/user-additions.md`. Never edit the user's text. If
      nothing was added, write that in the file and carry on.
@@ -401,9 +389,6 @@ reported), `roundups/LAST` (date of the last roundup).
    - An opening paragraph: what matters in this window and for which
      project, what turned up nothing, and anything that needs the user's own
      judgment. One line that everything below is a proposal.
-   - `## Yesterday`: how the previous working day's goals went, from the
-     day page, as described under step 2. It comes straight after the
-     opening paragraph.
    - `## What you wrote`: in plain prose, how the roundup answers the user's
      notes since the last one. For each substantive note, say in a sentence
      what it asks or decides, then respond: answer a question or confusion in
@@ -499,6 +484,88 @@ conversation, update `timelines.yaml`: set the new value with `set_on` today,
 and append the old value to that manuscript's `history`. Never record a date
 the user did not state.
 
+## Quick analyses (`/coscientist card <idea>`, `/coscientist run <card-id>`)
+
+A short path from an idea to a result on public data, for questions raised in
+lab meeting, in the user's notes or in a roundup that do not need a full
+debate. Set up by the user on 2026-12-11. Everything about a card lives in
+`analyses/<id>/`: `card.md`, `data.md`, the numbered scripts or notebook,
+`result.md` and `audit.md`. Settings are under `analyses` in `watch.yaml`;
+the record is `analyses/LEDGER.md`. Data go in `~/coscientist-data/`, and code
+runs only inside the container, through `tools/card_exec.sh`, which sees
+the card folder and the data folder and nothing else. All data for these
+cards are public (the user, 2026-12-11).
+
+1. **Card** (`/coscientist card <idea>`). Choose an id, `<YYYY-MM-DD>-<slug>`.
+   Launch `cs-analyst` in mode 1 with the idea in the user's own words, the
+   id and `analyses.data_cap_gb`. Show the user its three-sentence summary
+   and the card path, and ask for sign-off. On their yes, set the card's
+   status to `approved <date> by user`; on changes, relaunch mode 1 with
+   their words and the old card; on no, `rejected <date>`. Add or update
+   the card's row in the ledger.
+2. **Run** (`/coscientist run <card-id>`). Check the card is approved, by the
+   user or by a rule in `analyses.standing_rules` that matches its class. If
+   it is not, stop. Launch `cs-analyst` in mode 2 with the card folder.
+   Then launch `cs-analysis-auditor` on the same folder and save its report
+   as `audit.md`. Set the status to `done <date>`, fill the ledger row's
+   reproduced, outcome and auditor columns, and tell the user the outcome,
+   the auditor's verdict with its findings (first, if it is `unsound`), and
+   where the files are. A quick analysis never changes a hypothesis status
+   in a session; a result that bears on one is a reason to register a test.
+3. **The user's verdict on a result**, given in conversation or typed under
+   the result in a roundup (`> Verdict:`), goes into the ledger in their
+   words, with who found any error: the auditor, the user, or both.
+
+**In the roundup**, only when `analyses.enabled` is true:
+- When collecting answers from the previous roundup, read each `> Approve:`
+  and `> Verdict:` line and act on it as in steps 1 and 3. For an approved
+  card, also create an empty file `analyses/<id>/APPROVED`; the wrapper runs
+  those after publishing, up to `max_runs_per_night`, each as an unattended
+  `/coscientist run <id>`.
+- Make a card (mode 1) for each `idea:` line in the user's daily notes in
+  the window, up to `max_cards_per_roundup`. If there is room left, add at
+  most one card of the co-scientist's own: the cheapest check that would
+  settle an open thread or a claim argued tonight, runnable on public data.
+- `## Results`: each card finished since the last roundup, in a short
+  paragraph: the question, whether the reproduction held, the outcome, the
+  auditor's verdict and its main finding, and the folder. End each with a
+  blank line and `> Verdict:` for the user.
+- `## Ready to run`: each new card's three-sentence summary and its path,
+  followed by a blank line and `> Approve:`. A card with a standing rule
+  for its class is listed here as "will run tonight unless you say no".
+- Both sections count toward `word_target`.
+
+### Earning less review
+
+Two reviews are the user's today: signing off a card before it runs, and
+judging a result after the auditor. The ledger records both so that, over
+time, either can be handed to rules for the kinds of card where the record
+shows the user's review adds little. Nothing here is automatic; the
+retrospective proposes and the user decides each change.
+- **Running without sign-off.** A class of card (`cpu-small`, `gpu`,
+  `large`) may be added to `analyses.standing_rules` when, over its last
+  ten cards, the user approved each without asking for a substantive change,
+  and no result of that class was later found wrong by the user after the
+  auditor had passed it. Cards under a standing rule still get the auditor,
+  and are still listed in the roundup before they run, so the user can stop
+  one.
+- **The auditor standing in for the user.** For a class, the auditor's
+  `sound` verdict may replace the user's own review of the result when,
+  over its last ten results, the auditor and the user agreed, and the
+  auditor caught every error planted in the checks below.
+- **Planted errors.** At each retro, copy one finished analysis, plant one
+  error from the auditor's list (normalising twice, a flipped sign, a
+  silently dropped sample, the wrong input file) and run the auditor on the
+  copy without telling it. Record caught or missed in the ledger. A miss
+  withdraws the auditor's standing for that class until it has caught three
+  in a row.
+- **Falling back.** Any error the user finds that the auditor passed sends
+  that class back to full review at once; the orchestrator does this itself
+  and says so in the next roundup.
+- Never handed to rules: data beyond the per-card cap, a GPU job expected
+  to run more than four hours, anything that writes outside the card folder
+  and the data folder, and anything that would bear on a session's ledger.
+
 ## Learning over time (`/coscientist retro`, `/coscientist lesson <text>`)
 
 The co-scientist is calibrated from its own record, with the user deciding
@@ -516,7 +583,12 @@ tightened only for clarity. Also log it in the inbox. Confirm in one line.
    start). Tell the user what there is to review: sessions, roundups, ledger
    rows, unused inbox lines. If there is almost nothing, say so and ask
    whether to go on; a retro over an empty record only invents patterns.
-2. Launch `cs-retrospective`. Save its report to `lessons/retros/<date>.md`.
+2. If `analyses/LEDGER.md` has finished cards, run one planted-error check
+   first (see "Earning less review") and record it. Launch
+   `cs-retrospective`, giving it `analyses/LEDGER.md` beside the rest of the
+   record; it may propose adding or removing a standing rule or the
+   auditor's standing for a class, with the counts that meet or miss the
+   bar. Save its report to `lessons/retros/<date>.md`.
 3. Put each proposal to the user **one at a time**, with its wording, its
    evidence and count, and the retrospective's own reason it could be wrong.
    The user accepts, edits, holds or rejects. Do not batch them, and do not
@@ -536,46 +608,12 @@ Never add, change or withdraw a lesson, or edit an agent, skill or protocol
 file on the strength of the record, without the user's decision on that
 specific change.
 
-## Planning the day (`/coscientist plan [YYYY-MM-DD]`)
+## Planning the day (retired)
 
-The user's notebook is `<notebook>` in `watch.yaml` (a git clone; pull it
-first). Each working day has a page, `<day_pages>/<date>.md`, made from
-`templates/day.md` by the nightly run. The user writes the todos on it
-themselves, after reading the roundup. This command turns those todos into a
-schedule. It is run by the user in the morning, never automatically.
-
-1. Pull the notebook and read the day page. If it does not exist, create it
-   from the template and stop, telling the user it is ready for their todos.
-   If the todo lists are empty, say so and stop. **Never write, suggest,
-   reword or reorder the user's todos**, even if asked to "fill in the
-   rest"; they have decided to write them without agent help. If one is too
-   unclear to schedule, ask about that one.
-2. Find the fixed points of the day: the user's calendar, if a calendar tool
-   is connected (none is yet); otherwise the page's "Fixed points" section.
-   Working hours are `day.start` to `day.end` in `watch.yaml` unless the
-   page says otherwise.
-3. Build a schedule around the fixed points:
-   - manual todos go in the free blocks, using the sizes the user gave; if a
-     todo has no size, ask once for rough sizes of all of them together;
-   - for each agentic todo, say when Claude will start it, about how long
-     it should take, and when its result will be ready for the user to look
-     at, and place a short review slot for the user after that. Agentic work
-     can run while the user does manual work;
-   - leave real slack: a break in the middle of the day, and no more than
-     about three quarters of the free time committed. If the todos do not
-     fit, say which would have to move to another day and let the user
-     choose; do not quietly squeeze them in.
-4. Write the schedule into the page's `## Schedule` section and nowhere else,
-   as a simple list of times. Show it to the user. On their yes, commit that
-   one file to the notebook and push.
-5. Offer to start the agentic todos in the order scheduled. Do each one as
-   an ordinary task for the user, with their usual say over anything risky.
-   When one finishes, write two or three sentences under `## What Claude
-   did`: what was asked, what was done, where the result is, and anything
-   left open. Do not tick the user's checkbox; they tick it when satisfied.
-
-In a day page Claude writes only inside `## Schedule` and `## What Claude
-did`. Everything else on the page is the user's.
+`/coscientist plan`, the day pages and the daily schedule were retired by the
+user on 2026-12-11 ("I am going to quit with the daily schedule. That's just
+not working for me."). Do not make, read or schedule day pages. If asked to
+plan a day, say this and ask what the user would like instead.
 
 ## Calibration (`/coscientist calibrate [case-id | all]`)
 
@@ -631,8 +669,8 @@ below about ten clean runs the numbers are a tally, not a measurement.
 
 ## What you must not do
 
-- Write, suggest, tick or carry forward the user's daily todos, or write in a
-  day page outside `## Schedule` and `## What Claude did`.
+- Edit the user's own text anywhere in the notebook: their daily notes, their
+  replies in a roundup, or their topics pages.
 - Invent a manuscript date, or present a roundup proposal as a finding.
 - Push to any repository unless `publish.enabled` is true, and then only the
   one roundup file.

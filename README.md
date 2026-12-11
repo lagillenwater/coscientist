@@ -12,7 +12,8 @@ Debate only decides what is worth testing. Data decides what is true.
 /coscientist validate <session> <H-id>  # run a test you have signed off
 /coscientist calibrate [case-id|all]    # known-answer benchmark of the debate itself
 /coscientist roundup [light]            # daily brief: new research, agent discussion, experiments, manuscript todos
-/coscientist plan                       # turn the todos you wrote on today's page into a schedule
+/coscientist card <idea>                 # turn a quick idea into a one-page analysis card on public data
+/coscientist run <card-id>              # run an approved card in the analysis container, then audit it
 /coscientist retro                      # review the record; propose lessons for you to accept
 /coscientist lesson <text>              # record a lesson you dictate
 /coscientist status                     # where every hypothesis stands
@@ -37,6 +38,8 @@ showed, which is the only measure of how far the rulings can be trusted.
 | `cs-scout` | roundup | Triages new papers from daily-notes and watch-list searches; frames claims to argue over |
 | `cs-connector` | roundup | Recovers older papers that matter now, proposes connections across projects and fields with a search showing the gap, and names newly askable questions |
 | `cs-manuscript-planner` | roundup | Proposes manuscript todos from recorded timelines and repo state; never invents a date |
+| `cs-analyst` | quick analyses | Writes a one-page card for an idea, and runs it once approved: reproduce a published result first, then the card's test |
+| `cs-analysis-auditor` | quick analyses | Audits a finished analysis from its code and outputs, not its summary, for known errors and untraceable numbers |
 | `cs-retrospective` | retro | Reviews the co-scientist's own record and proposes lessons; changes nothing itself |
 | `cs-judge` | neutral | Rules objection by objection on audited evidence only |
 | `cs-data-arbiter` | neutral | Registers the falsification test, then runs it after sign-off |
@@ -103,12 +106,28 @@ roundup is a proposal. Publishing into daily-notes is off until
 Every session, calibration run and roundup writes a `COST.md` with the tokens
 each agent used.
 
+## Quick analyses
+
+For questions that need data rather than debate: an idea from lab meeting,
+an `idea:` line in the daily notes, or a check a roundup proposes. The analyst
+writes a one-page card (the question, one public dataset, a published result
+to reproduce first, the prediction and the controls), you approve it in one
+line, and it runs inside a container built from
+[tools/analyst-image](tools/analyst-image) (Python with scanpy and RAPIDS, and R
+with Bioconductor, including DESeq2, limma, edgeR and Seurat) through
+[tools/card_exec.sh](tools/card_exec.sh), which sees only the card's folder
+and the data folder. The auditor then reads the code and outputs before you
+see the result. `analyses/LEDGER.md` records every card and every review, so
+that kinds of card with a clean record can, by your decision at a retro, run
+without sign-off or have the auditor's review stand in for yours. Off in the
+nightly run until `analyses.enabled` is set in `watch.yaml`.
+
 ## Running every night
 
 `tools/run_roundup.sh` runs from cron at 2 am, Monday to Friday, skipping US
 federal holidays and anything listed in [holidays.yaml](holidays.yaml). It
-pulls the mirrors, runs the roundup unattended, then publishes the roundup and
-a blank page for the day's todos to the notebook. The unattended session is
+pulls the mirrors, runs the roundup unattended, then publishes the roundup to
+the notebook. The unattended session is
 not permitted to commit, push, pull or delete; the script does those steps
 itself. Logs are in `logs/`, and `roundups/run_log.md` records what each night
 used. `crontab -l` shows the schedule; `crontab -r` removes it.

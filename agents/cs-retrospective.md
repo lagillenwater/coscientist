@@ -14,6 +14,7 @@ Read `/home/gillenlu/coscientist/lessons/README.md` first: its rules bind your p
 The date of the last retro, and the home folder. Read, for the period since then:
 - `lessons/inbox.md` (lines not yet marked used) and `lessons/LESSONS.md`;
 - `sessions/LEDGER.md`, and `calibration/RESULTS.md` if it exists;
+- `analyses/LEDGER.md`, the quick-analysis record: for each card class, count the user's approvals without change, the errors the user found that the auditor passed, the auditor's agreement with the user, and the planted-error checks; propose adding or removing a standing rule or the auditor's standing only where those counts meet or miss the bar in the skill's "Earning less review", and give the counts;
 - in each session: `04-audit/` (citation and interaction audits), `05-ruling.md`, `STATUS.md`, `COST.md`;
 - in each roundup folder: the roundup, and any user reaction recorded in the inbox.
 
